@@ -1,0 +1,116 @@
+groups:
+  - name: exporters
+    rules:
+      - alert: CVMExporterDown
+        expr: up{job="tce_cvm"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CVM Exporter is down"
+          description: "CVM Exporter {{ $labels.instance }} has been down for more than 1 minute"
+
+      - alert: DBExporterDown
+        expr: up{job="tce_mariadb"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database Exporter is down"
+          description: "Database Exporter {{ $labels.instance }} has been down for more than 1 minute"
+
+      - alert: CVMExporterSlowScrape
+        expr: cvm_exporter_scrape_duration_seconds > 60
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CVM Exporter slow scrape detected"
+          description: "CVM Exporter scrape duration is {{ $value }} seconds on {{ $labels.instance }}"
+
+      - alert: DBExporterSlowScrape
+        expr: db_exporter_scrape_duration_seconds > 60
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "DB Exporter slow scrape detected"
+          description: "DB Exporter scrape duration is {{ $value }} seconds on {{ $labels.instance }}"
+
+      - alert: CVMExporterNoData
+        expr: time() - cvm_exporter_last_scrape_timestamp_seconds > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CVM Exporter data is stale"
+          description: "No data from CVM Exporter for {{ $value }} seconds on {{ $labels.instance }}"
+
+      - alert: DBExporterNoData
+        expr: time() - db_exporter_last_scrape_timestamp_seconds > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "DB Exporter data is stale"
+          description: "No data from DB Exporter for {{ $value }} seconds on {{ $labels.instance }}"
+
+      - alert: CVMInstanceCountChanged
+        expr: (cvm_exporter_instances_total - cvm_exporter_instances_total offset 10m) > 0
+          or (cvm_exporter_instances_total - cvm_exporter_instances_total offset 10m) < 0
+        for: 1m
+        labels:
+          severity: info
+        annotations:
+          summary: "CVM instance count changed"
+          description: "CVM instance count changed by {{ $value }}"
+
+      - alert: DBInstanceCountChanged
+        expr: (db_exporter_instances_total - db_exporter_instances_total offset 10m) > 0
+          or (db_exporter_instances_total - db_exporter_instances_total offset 10m) < 0
+        for: 1m
+        labels:
+          severity: info
+        annotations:
+          summary: "DB instance count changed"
+          description: "DB instance count changed by {{ $value }}"
+
+  - name: cvm
+    rules:
+      - alert: HighCVMCPUUsage
+        expr: tce_cpu_usage > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on CVM instance {{ $labels.instance_name }}"
+          description: "CPU usage is {{ $value }}% on {{ $labels.instance_name }}"
+
+      - alert: HighCVMMemoryUsage
+        expr: tce_mem_usage > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on CVM instance {{ $labels.instance_name }}"
+          description: "Memory usage is {{ $value }}% on {{ $labels.instance_name }}"
+
+      - alert: HighCVMDiskUsage
+        expr: tce_disk_usage > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Low disk space on CVM instance {{ $labels.instance_name }}"
+          description: "Disk usage is {{ $value }}% on {{ $labels.instance_name }}"
+
+  - name: mariadb
+    rules:
+      - alert: HighDBCPUUsage
+        expr: tce_db_cpu_usage_rate > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on DB instance {{ $labels.instance_name }}"
+          description: "Database CPU usage is {{ $value }}% on {{ $labels.instance_name }}"

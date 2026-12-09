@@ -1,0 +1,22 @@
+# Prometheus 配置 - 用于 Docker Compose（服务名作为采集目标）。
+global:
+  scrape_interval: 60s
+  evaluation_interval: 60s
+
+rule_files:
+  - "alerts.yml"
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: "tce_cvm"
+    static_configs:
+      - targets: ["cvm-exporter:8000"]
+    scrape_interval: 60s
+
+  - job_name: "tce_mariadb"
+    static_configs:
+      - targets: ["db-exporter:8001"]
+    scrape_interval: 60s

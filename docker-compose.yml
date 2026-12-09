@@ -1,0 +1,63 @@
+# 一键启动全栈：CVM exporter + DB exporter + Prometheus + Grafana。
+# 前提：先把 .env.example 复制为 .env 并填好凭证与端点，然后执行 `docker compose up -d`。
+services:
+  cvm-exporter:
+    build: .
+    image: tce-monitoring:latest
+    restart: unless-stopped
+    command: ["tce-cvm-exporter", "server"]
+    environment:
+      TCE_SECRET_ID: "${TCE_SECRET_ID:-}"
+      TCE_SECRET_KEY: "${TCE_SECRET_KEY:-}"
+      TCE_CVM_ENDPOINT: "${TCE_CVM_ENDPOINT:-}"
+      TCE_MONITOR_ENDPOINT: "${TCE_MONITOR_ENDPOINT:-}"
+      TCE_REGION: "${TCE_REGION:-}"
+      TCE_SCRAPE_INTERVAL: "${TCE_SCRAPE_INTERVAL:-60}"
+    ports:
+      - "8000:8000"
+
+  db-exporter:
+    build: .
+    image: tce-monitoring:latest
+    restart: unless-stopped
+    command: ["tce-db-exporter", "server"]
+    environment:
+      TCE_SECRET_ID: "${TCE_SECRET_ID:-}"
+      TCE_SECRET_KEY: "${TCE_SECRET_KEY:-}"
+      TCE_MARIADB_ENDPOINT: "${TCE_MARIADB_ENDPOINT:-}"
+      TCE_REGION: "${TCE_REGION:-}"
+      TCE_SCRAPE_INTERVAL: "${TCE_SCRAPE_INTERVAL:-60}"
+    ports:
+      - "8001:8001"
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.docker.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - cvm-exporter
+      - db-exporter
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GRAFANA_USER:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:-admin}"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "9091:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus-data:
+  grafana-data:

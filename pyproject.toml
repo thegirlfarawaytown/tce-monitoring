@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tce-monitoring"
+version = "0.1.0"
+description = "腾讯云专有云（TCE）CVM 与 MariaDB/TDSQL 监控：Prometheus Exporter + Grafana 仪表盘"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "Apache-2.0" }
+authors = [{ name = "tce-monitoring contributors" }]
+keywords = ["tencent-cloud", "tce", "prometheus", "exporter", "grafana", "monitoring", "cvm", "mariadb"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: System Administrators",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Monitoring",
+]
+# 核心 exporter 零第三方依赖；tools 相关依赖按需安装。
+dependencies = []
+
+[project.optional-dependencies]
+tools = ["requests>=2.20"]
+remote-write = ["requests>=2.20", "python-snappy>=0.6", "protobuf>=3.20"]
+
+[project.scripts]
+tce-cvm-exporter = "cvm_exporter.main:main"
+tce-db-exporter = "db_exporter.main:main"
+
+[tool.setuptools.packages.find]
+include = ["cvm_exporter*", "db_exporter*", "tcecloud*"]
+
+[tool.setuptools.package-data]
+tcecloud = ["LICENSE"]

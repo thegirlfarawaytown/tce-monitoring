@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# 运行时输出
+instance_reports/
+*.log
+
+# 环境配置（含凭证，切勿提交）
+.env
+
+# IDE / 操作系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# macOS 元数据
+__MACOSX/
+._*
+
+# 打包产物
+*.whl
+*.tar.gz
+
+# 本地测试临时文件
+/tmp/
+.pytest_cache/
+.mypy_cache/
